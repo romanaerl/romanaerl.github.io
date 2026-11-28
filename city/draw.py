@@ -120,6 +120,86 @@ def edition_label(n):
     return f'Edition {n} · {d.day} {d:%b %Y}'
 
 
+# The plant by the desk: its hover popup is the edition, and every edition it takes one step. Editions 1-12
+# grew the stem a leaf at a time; 13-17 it stood still (the old code stopped at 12 leaves). From 18 three side
+# branches leaf out, a leaf per edition. Then it fruits in waves over its fruit spots, one spot per edition:
+# first every spot flowers, then each flower sets a green berry, then each berry ripens, then each ripe berry
+# is picked into the bowl on the desk; then it blossoms again, and Roman eats a berry from the bowl an edition.
+PLANT_RESTED = 17
+BRANCHES = [  # waypoints joined by straight or 45° runs; leaves: (path step, side) with side above, below or tip
+    ([(192, 135), (196, 135), (206, 125), (212, 125)], [(6, 'v'), (10, '^'), (14, 'v'), (20, '>')]),
+    ([(189, 120), (187, 120), (180, 113), (176, 113)], [(4, 'v'), (8, '^'), (13, '>')]),
+    ([(192, 123), (195, 123), (202, 116), (207, 116)], [(5, 'v'), (9, '^'), (13, 'v'), (15, '>')]),
+]
+FRUIT_SPOTS = [(203, 128), (187, 131), (202, 117), (211, 126), (192, 146), (182, 115), (187, 137), (197, 123)]
+LEAF, STEM, PETAL, POLLEN = '#5fb04a', '#4f9a3c', '#f49ab4', '#f2b134'
+BERRY = {2: ('#9fcf5a', '#b9df7a'), 3: ('#d8433a', '#f08a80')}   # green, ripe: body and highlight
+
+
+def walk(points):
+    """Pixels of a 1px line through the waypoints."""
+    px = [points[0]]
+    for x1, y1 in points[1:]:
+        while px[-1] != (x1, y1):
+            x, y = px[-1]
+            px.append((x + (x1 > x) - (x1 < x), y + (y1 > y) - (y1 < y)))
+    return px
+
+
+def plant(edition):
+    nodes = [(b, k) for b, (_, leaves) in enumerate(BRANCHES) for k in range(len(leaves))]
+    steps = max(0, edition - PLANT_RESTED)
+    grown = nodes[:steps]
+    t = max(0, steps - len(nodes))                     # fruit steps done: one spot moves on per edition
+    passes, j = divmod(t, len(FRUIT_SPOTS))
+    state = [(passes + (i < j)) % 4 for i in range(len(FRUIT_SPOTS))]   # 0 none, 1 flower, 2 green, 3 ripe
+    picked = sum((passes + (i < j)) // 4 for i in range(len(FRUIT_SPOTS)))
+    bowl = j if passes % 4 == 3 else len(FRUIT_SPOTS) - j if passes % 4 == 0 and passes else 0
+
+    leaves = min(edition, 12) + len(grown)
+    status = [f"{len({b for b, _ in grown})} branch" + ('' if len({b for b, _ in grown}) == 1 else 'es')] if grown else []
+    status.append(f"{leaves} lea" + ('f' if leaves == 1 else 'ves'))
+    for s, name in [(1, 'flower'), (2, 'green berr'), (3, 'ripe berr')]:
+        n = state.count(s)
+        if n:
+            status.append(f"{n} {name}" + (('y' if n == 1 else 'ies') if name.endswith('berr') else ('' if n == 1 else 's')))
+    group(f"Edition {edition} · " + ', '.join(status))
+    r(186, 159, 10, 8, '#b86b3d'); r(185, 158, 12, 2, '#9c5630')
+    stem = 4 + 3 * min(edition, 12)
+    r(190, 158 - stem, 2, stem, STEM)
+    for e in range(min(edition, 12)):
+        r(185 if e % 2 == 0 else 192, 153 - 3 * e, 5, 2, LEAF)
+    for b, (points, at) in enumerate(BRANCHES):
+        ks = [k for bb, k in grown if bb == b]
+        if not ks:
+            continue
+        path = walk(points)
+        for x, y in path[:at[max(ks)][0] + 1]:
+            r(x, y, 1, 1, STEM)
+        right = points[-1][0] > points[0][0]
+        for k in ks:
+            (x, y), side = path[at[k][0]], at[k][1]
+            if side == '^':                            # above the branch, leaning back towards the stem
+                r(x - 4 if right else x + 1, y - 2, 4, 2, LEAF)
+            elif side == 'v':                          # below it, leaning out
+                r(x + 1 if right else x - 4, y + 1, 4, 2, LEAF)
+            else:                                      # at the tip, carrying the branch on
+                r(x + 1 if right else x - 4, y - 1, 4, 2, LEAF)
+    for (x, y), s in zip(FRUIT_SPOTS, state):
+        if s == 1:
+            r(x + 1, y, 1, 3, PETAL); r(x, y + 1, 3, 1, PETAL); r(x + 1, y + 1, 1, 1, POLLEN)
+        elif s:
+            body, shine = BERRY[s]
+            r(x + 1, y, 1, 1, STEM); r(x, y + 1, 3, 2, body); r(x + 1, y + 3, 1, 1, body); r(x, y + 1, 1, 1, shine)
+    if picked:                                         # the berry bowl on the desk, between monitor and printer
+        group(f"Berries from the plant: {bowl} in the bowl, {picked} picked so far" if bowl else
+              f"The berry bowl: empty, Roman ate them all ({picked} so far)")
+        for i in range(bowl):
+            bx, by = [(154, 129), (156, 129), (158, 129), (160, 129), (155, 127), (157, 127), (159, 127), (157, 125)][i]
+            r(bx, by, 2, 2, BERRY[3][0]); r(bx, by, 1, 1, BERRY[3][1])
+        r(153, 131, 9, 2, '#f7f7f7'); r(154, 133, 7, 1, '#e4dfd6'); r(155, 134, 5, 2, '#c8c8c8')
+
+
 def scene(data):
     since = data['prev_date']
     repos = data['repos']
@@ -255,15 +335,7 @@ def scene(data):
     group('3D printer')
     r(162, 116, 16, 2, '#3b3b44'); r(162, 116, 2, 20, '#3b3b44'); r(176, 116, 2, 20, '#3b3b44')
     r(164, 120, 12, 1, '#7a7a80'); r(169, 121, 2, 3, '#7a7a80'); r(164, 133, 12, 3, '#555'); r(167, 129, 6, 4, '#f26b1d')
-    group(f"Edition {data['edition']}")                    # the plant gets a leaf per edition
-    r(186, 159, 10, 8, '#b86b3d'); r(185, 158, 12, 2, '#9c5630')
-    leaves = min(data['edition'], 12)                      # after 12 leaves it starts to flower
-    stem = 4 + 3 * leaves
-    r(190, 158 - stem, 2, stem, '#4f9a3c')
-    for e in range(leaves):
-        r(185 if e % 2 == 0 else 192, 153 - 3 * e, 5, 2, '#5fb04a')
-    for f in range(min((data['edition'] - 12) // 3, 5) if data['edition'] > 12 else 0):
-        r(186 + 2 * f, 155 - stem - (f % 2) * 2, 2, 2, '#f2b134')
+    plant(data['edition'])
 
     # ---------- interior props: one may be added per edition, they stay forever on a fixed spot ----------
     spots = data.setdefault('props', {})
