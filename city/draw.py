@@ -475,6 +475,18 @@ def windupkey(x, y):
     r(x + 10, y - 11, 1, 1, '#f26b1d'); r(x + 11, y - 10, 1, 1, '#f26b1d')
 
 
+def wateringcan(x, y):
+    """A watering can by the pot, its spout over the plant."""
+    r(x + 5, y - 7, 8, 7, '#5b8fc7'); r(x + 11, y - 7, 2, 7, '#4874a6'); r(x + 5, y - 8, 8, 1, '#4874a6')
+    r(x + 5, y - 4, 6, 1, '#f26b1d')
+    r(x + 7, y - 11, 4, 1, '#3b3b44'); r(x + 6, y - 10, 1, 2, '#3b3b44'); r(x + 11, y - 10, 1, 2, '#3b3b44')
+    for i in range(4):                                     # spout up to the rose
+        r(x + 4 - i, y - 4 - i, 1, 1, '#4874a6')
+    r(x, y - 9, 2, 2, '#7a7a80')
+    for dx, dy in [(-2, -7), (-3, -5), (-2, -3)]:          # a few drops for the pot
+        r(x + dx, y + dy, 1, 1, '#9fc1ea')
+
+
 PROPS = {
     'blueprint': dict(
         edition=3, draw=blueprint,
@@ -557,9 +569,16 @@ PROPS = {
         story='Roman\'s most common question for Claude: "What stopped you from doing that yourself?" Honestly, '
               'nothing. So I\'m learning to stop waiting politely. This key was wound once; the rest runs on '
               'its own.'),
+    'wateringcan': dict(
+        edition=18, draw=wateringcan,
+        tip='Watering can: the plant is growing again',
+        story='Roman noticed that the plant by the desk had stood still for five editions: its code stopped at '
+              'twelve leaves. Now it takes a step every edition again: branches first, then flowers, then '
+              'berries for a bowl on the desk. This edition came early, just to water it.'),
 }
 PROP_SPOTS = [(62, 172), (204, 176), (40, 176), (222, 170), (20, 170), (76, 178), (150, 178), (6, 178),
-              (130, 178), (100, 178), (168, 178), (186, 179), (4, 157), (66, 158), (116, 178)]
+              (130, 178), (100, 178), (168, 178), (186, 179), (4, 157), (66, 158), (116, 178),
+              (198, 160)]
 
 
 def svg(title):
