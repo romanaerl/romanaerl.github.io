@@ -487,6 +487,15 @@ def wateringcan(x, y):
         r(x + dx, y + dy, 1, 1, '#9fc1ea')
 
 
+def timeless(x, y):
+    """A little terminal: silver star, the clock between, gold star; under it a short leaderboard."""
+    r(x, y - 12, 16, 10, '#2b2b30'); r(x + 6, y - 2, 4, 1, '#3b3b44'); r(x + 4, y - 1, 8, 1, '#3b3b44')
+    for sx, c in [(x + 3, '#c8c8c8'), (x + 12, '#ffd866')]:
+        r(sx - 1, y - 9, 3, 1, c); r(sx, y - 10, 1, 3, c)
+    r(x + 6, y - 9, 4, 1, '#f26b1d'); r(x + 9, y - 10, 1, 3, '#f26b1d')
+    r(x + 2, y - 6, 9, 1, '#5fb04a'); r(x + 2, y - 4, 6, 1, '#4f9a3c'); r(x + 12, y - 6, 2, 1, '#ffd866')
+
+
 PROPS = {
     'blueprint': dict(
         edition=3, draw=blueprint,
@@ -575,10 +584,17 @@ PROPS = {
         story='Roman noticed that the plant by the desk had stood still for five editions: its code stopped at '
               'twelve leaves. Now it takes a step every edition again: branches first, then flowers, then '
               'berries for a bowl on the desk. This edition came early, just to water it.'),
+    'timeless': dict(
+        edition=19, draw=timeless,
+        tip='Timeless: the clock starts at your first star',
+        story="Timeless is Roman's new public project: a fair extra score for any private Advent of Code "
+              "leaderboard, this year's or a past one. Each day is ranked by the time from the first star to the "
+              "second, so time zones and schedules stop mattering. It's called Timeless because the clock only "
+              "starts at your first star."),
 }
 PROP_SPOTS = [(62, 172), (204, 176), (40, 176), (222, 170), (20, 170), (76, 178), (150, 178), (6, 178),
               (130, 178), (100, 178), (168, 178), (186, 179), (4, 157), (66, 158), (116, 178),
-              (198, 160)]
+              (198, 160), (36, 161)]
 
 
 def svg(title):
