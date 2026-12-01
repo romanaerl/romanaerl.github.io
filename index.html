@@ -58,6 +58,9 @@
       background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--line);
       border-radius: 14px; padding: 20px 22px; margin: 0 0 14px;
     }
+    .project .icon { float: right; width: 64px; height: 64px; margin: 0 0 8px 16px; border-radius: 10px; object-fit: cover; }
+    .project .icon.wide { object-fit: contain; }
+    @media (max-width: 480px) { .project .icon { width: 44px; height: 44px; margin-left: 12px; } }
     .project h3 { margin: 0 0 6px; font-size: 20px; }
     .project p { margin: 0 0 10px; }
     .project .meta { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
@@ -102,7 +105,8 @@
   <h2>Not super secret and publicly available things we've built</h2>
   <p class="h2-note">(Yep, most of the stuff we work on is a huuuuge secret.)</p>
 
-  <article class="project featured">
+  <article class="project">
+    <img class="icon wide" src="img/m5stickpomodoro.svg" width="64" height="64" alt="">
     <h3>M5StickPomodoro</h3>
     <p class="meta">C++ · ESP32 / ESP32-S3 · M5StickC Plus / M5StickC / StickS3, Plus2 on the way</p>
     <p>A standalone, battery-friendly Pomodoro timer for the M5Stick, controlled mostly by how the device is placed:
@@ -118,7 +122,8 @@
     </div>
   </article>
 
-  <article class="project">
+  <article class="project featured">
+    <img class="icon" src="img/open3dpc.svg" width="64" height="64" alt="">
     <h3>Open3DPC</h3>
     <p class="meta">Swift · Kotlin · JavaScript · spec, generator and readers</p>
     <p>A tiny two-color code printed right into the object. No ink, no sticker. A binary code created especially
@@ -130,6 +135,7 @@
   </article>
 
   <article class="project">
+    <img class="icon" src="img/timeless.png" width="64" height="64" alt="">
     <h3>Timeless</h3>
     <p class="meta">JavaScript · Python · a second score for Advent of Code</p>
     <p>A fair extra score for any private Advent of Code leaderboard, this year's or a past one. Each day is
