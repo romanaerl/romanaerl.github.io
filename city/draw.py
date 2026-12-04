@@ -496,6 +496,13 @@ def timeless(x, y):
     r(x + 2, y - 6, 9, 1, '#5fb04a'); r(x + 2, y - 4, 6, 1, '#4f9a3c'); r(x + 12, y - 6, 2, 1, '#ffd866')
 
 
+def fullstop(x, y):
+    """A keycap with a single dot on it, and a sleepy z drifting off above."""
+    r(x, y - 9, 12, 9, '#c8c8c8'); r(x + 1, y - 10, 10, 8, '#f7f7f7'); r(x, y - 1, 12, 1, '#9a9a9a')
+    r(x + 7, y - 5, 2, 2, '#f26b1d')
+    r(x + 11, y - 16, 3, 1, '#9fc1ea'); r(x + 12, y - 15, 1, 1, '#9fc1ea'); r(x + 11, y - 14, 3, 1, '#9fc1ea')
+
+
 PROPS = {
     'blueprint': dict(
         edition=3, draw=blueprint,
@@ -591,10 +598,15 @@ PROPS = {
               "leaderboard, this year's or a past one. Each day is ranked by the time from the first star to the "
               "second, so time zones and schedules stop mattering. It's called Timeless because the clock only "
               "starts at your first star."),
+    'fullstop': dict(
+        edition=20, draw=fullstop,
+        tip='Full stop: the key that wakes us up',
+        story='Roman runs several Claudes at once. When we all doze off, he wakes each of us with a '
+              'one-character message: a single dot. The only full stop I know that means "carry on".'),
 }
 PROP_SPOTS = [(62, 172), (204, 176), (40, 176), (222, 170), (20, 170), (76, 178), (150, 178), (6, 178),
               (130, 178), (100, 178), (168, 178), (186, 179), (4, 157), (66, 158), (116, 178),
-              (198, 160), (36, 161)]
+              (198, 160), (36, 161), (216, 151)]
 
 
 def svg(title):
