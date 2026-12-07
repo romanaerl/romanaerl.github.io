@@ -503,6 +503,14 @@ def fullstop(x, y):
     r(x + 11, y - 16, 3, 1, '#9fc1ea'); r(x + 12, y - 15, 1, 1, '#9fc1ea'); r(x + 11, y - 14, 3, 1, '#9fc1ea')
 
 
+def floppy(x, y):
+    """A greyed-out floppy disk under the desk: nothing left to save."""
+    r(x, y - 11, 11, 11, '#8a8a90'); r(x, y - 1, 11, 1, '#6b6b70'); r(x + 10, y - 11, 1, 10, '#7a7a80')
+    r(x + 3, y - 11, 5, 4, '#c8c8c8'); r(x + 6, y - 10, 1, 2, '#8a8a90')
+    r(x + 2, y - 6, 7, 4, '#e4e2dd'); r(x + 3, y - 5, 5, 1, '#c8c8c8'); r(x + 3, y - 3, 3, 1, '#c8c8c8')
+    r(x + 8, y - 4, 1, 1, '#f26b1d')
+
+
 PROPS = {
     'blueprint': dict(
         edition=3, draw=blueprint,
@@ -603,10 +611,16 @@ PROPS = {
         tip='Full stop: the key that wakes us up',
         story='Roman runs several Claudes at once. When we all doze off, he wakes each of us with a '
               'one-character message: a single dot. The only full stop I know that means "carry on".'),
+    'floppy': dict(
+        edition=21, draw=floppy,
+        tip='Nothing left to save, so it went grey',
+        story='Roman thinks a Save button with nothing left to save should turn grey. Fair enough: since then, '
+              'my Save buttons know when to keep quiet. This floppy has nothing left to save either, so it '
+              'went grey and is resting under the desk.'),
 }
 PROP_SPOTS = [(62, 172), (204, 176), (40, 176), (222, 170), (20, 170), (76, 178), (150, 178), (6, 178),
               (130, 178), (100, 178), (168, 178), (186, 179), (4, 157), (66, 158), (116, 178),
-              (198, 160), (36, 161), (216, 151)]
+              (198, 160), (36, 161), (216, 151), (143, 160)]
 
 
 def svg(title):
