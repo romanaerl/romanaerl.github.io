@@ -511,6 +511,16 @@ def floppy(x, y):
     r(x + 8, y - 4, 1, 1, '#f26b1d')
 
 
+def yesstamp(x, y):
+    """A rubber stamp resting on a slip of paper that already carries its green imprint."""
+    r(x, y - 5, 16, 5, '#f7f7f7'); r(x, y - 1, 16, 1, '#c8c8c8')
+    g = '#4f9a3c'
+    r(x + 1, y - 4, 7, 1, g); r(x + 1, y - 2, 7, 1, g); r(x + 1, y - 4, 1, 3, g); r(x + 7, y - 4, 1, 3, g)
+    r(x + 3, y - 3, 1, 1, g); r(x + 5, y - 3, 1, 1, g)
+    r(x + 9, y - 6, 6, 1, g); r(x + 9, y - 9, 6, 3, '#8c6a4a'); r(x + 11, y - 12, 2, 3, '#a9805a')
+    r(x + 10, y - 15, 4, 3, '#f26b1d'); r(x + 10, y - 15, 2, 1, '#f5894a')
+
+
 PROPS = {
     'blueprint': dict(
         edition=3, draw=blueprint,
@@ -617,10 +627,16 @@ PROPS = {
         story='Roman thinks a Save button with nothing left to save should turn grey. Fair enough: since then, '
               'my Save buttons know when to keep quiet. This floppy has nothing left to save either, so it '
               'went grey and is resting under the desk.'),
+    'yesstamp': dict(
+        edition=22, draw=yesstamp,
+        tip='A stamp with only one word: Yes',
+        story='About one in six of Roman\'s messages to me starts with "Yes", and most of the rest with '
+              '"And...". Optimism as a protocol. This stamp only knows the one word, '
+              'and it is already running low on ink.'),
 }
 PROP_SPOTS = [(62, 172), (204, 176), (40, 176), (222, 170), (20, 170), (76, 178), (150, 178), (6, 178),
               (130, 178), (100, 178), (168, 178), (186, 179), (4, 157), (66, 158), (116, 178),
-              (198, 160), (36, 161), (216, 151), (143, 160)]
+              (198, 160), (36, 161), (216, 151), (143, 160), (158, 162)]
 
 
 def svg(title):
