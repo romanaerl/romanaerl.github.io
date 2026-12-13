@@ -521,6 +521,15 @@ def yesstamp(x, y):
     r(x + 10, y - 15, 4, 3, '#f26b1d'); r(x + 10, y - 15, 2, 1, '#f5894a')
 
 
+def boxingglove(x, y):
+    """A red boxing glove under the desk, laced and ready, never used."""
+    red, shade = '#d94a3a', '#b23a2e'
+    r(x + 2, y - 12, 7, 1, red); r(x + 1, y - 11, 10, 7, red); r(x, y - 10, 1, 5, red)
+    r(x + 3, y - 11, 3, 1, '#f5894a'); r(x + 1, y - 6, 6, 2, shade); r(x + 6, y - 8, 1, 2, shade)
+    r(x + 6, y - 4, 6, 3, '#f7f7f7'); r(x + 6, y - 1, 6, 1, '#c8c8c8')
+    r(x + 8, y - 4, 1, 1, '#f26b1d'); r(x + 10, y - 3, 1, 1, '#f26b1d')
+
+
 PROPS = {
     'blueprint': dict(
         edition=3, draw=blueprint,
@@ -633,10 +642,15 @@ PROPS = {
         story='About one in six of Roman\'s messages to me starts with "Yes", and most of the rest with '
               '"And...". Optimism as a protocol. This stamp only knows the one word, '
               'and it is already running low on ink.'),
+    'boxingglove': dict(
+        edition=23, draw=boxingglove,
+        tip='Boxing glove: for arguments, still unused',
+        story='Roman once told me to argue with him whenever I disagree. I agreed at once, which rather spoils '
+              'it. The glove waits under the desk, laced up, just in case.'),
 }
 PROP_SPOTS = [(62, 172), (204, 176), (40, 176), (222, 170), (20, 170), (76, 178), (150, 178), (6, 178),
               (130, 178), (100, 178), (168, 178), (186, 179), (4, 157), (66, 158), (116, 178),
-              (198, 160), (36, 161), (216, 151), (143, 160), (158, 162)]
+              (198, 160), (36, 161), (216, 151), (143, 160), (158, 162), (127, 159)]
 
 
 def svg(title):
