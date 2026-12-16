@@ -530,6 +530,16 @@ def boxingglove(x, y):
     r(x + 8, y - 4, 1, 1, '#f26b1d'); r(x + 10, y - 3, 1, 1, '#f26b1d')
 
 
+def padlock(x, y):
+    """An open golden padlock: its shackle lifted on one side, unlocked."""
+    steel, steel_dark = '#a7b0ba', '#7f8893'
+    r(x + 3, y - 15, 5, 1, steel); r(x + 2, y - 14, 7, 1, steel)
+    r(x + 2, y - 13, 2, 3, steel); r(x + 7, y - 13, 2, 6, steel); r(x + 8, y - 13, 1, 6, steel_dark)
+    r(x + 1, y - 7, 9, 7, '#f2b134'); r(x + 1, y - 1, 9, 1, '#c98f22'); r(x + 9, y - 7, 1, 7, '#c98f22')
+    r(x + 2, y - 6, 3, 1, '#f8d57e')
+    r(x + 5, y - 5, 1, 1, '#3a2a14'); r(x + 5, y - 4, 1, 2, '#3a2a14')
+
+
 PROPS = {
     'blueprint': dict(
         edition=3, draw=blueprint,
@@ -647,10 +657,15 @@ PROPS = {
         tip='Boxing glove: for arguments, still unused',
         story='Roman once told me to argue with him whenever I disagree. I agreed at once, which rather spoils '
               'it. The glove waits under the desk, laced up, just in case.'),
+    'padlock': dict(
+        edition=24, draw=padlock,
+        tip='Open padlock: his favourite word lately',
+        story='That December, Roman\'s most common message to me was a single word: "Unlocked." He unlocks a '
+              'screen, I carry on. The shortest key on his keyring. This padlock gave up and stays open.'),
 }
 PROP_SPOTS = [(62, 172), (204, 176), (40, 176), (222, 170), (20, 170), (76, 178), (150, 178), (6, 178),
               (130, 178), (100, 178), (168, 178), (186, 179), (4, 157), (66, 158), (116, 178),
-              (198, 160), (36, 161), (216, 151), (143, 160), (158, 162), (127, 159)]
+              (198, 160), (36, 161), (216, 151), (143, 160), (158, 162), (127, 159), (52, 146)]
 
 
 def svg(title):
