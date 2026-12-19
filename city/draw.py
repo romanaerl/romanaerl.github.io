@@ -540,6 +540,19 @@ def padlock(x, y):
     r(x + 5, y - 5, 1, 1, '#3a2a14'); r(x + 5, y - 4, 1, 2, '#3a2a14')
 
 
+def receipt(x, y):
+    """A till receipt with a torn edge: a few printed lines, an orange total and a green tick."""
+    r(x, y - 14, 11, 13, '#f7f7f7'); r(x + 10, y - 14, 1, 13, '#c8c8c8')
+    for dx in range(0, 11, 2):                             # the torn bottom edge
+        r(x + dx, y - 1, 1, 1, '#c8c8c8')
+    r(x + 3, y - 13, 5, 1, '#3b3b44')
+    for dy, w in [(-11, 4), (-9, 3)]:
+        r(x + 1, y + dy, w, 1, '#9a9a9a'); r(x + 7, y + dy, 2, 1, '#9a9a9a')
+    r(x + 1, y - 7, 8, 1, '#f26b1d')
+    for dx, dy in [(3, -4), (4, -3), (5, -4), (6, -5)]:
+        r(x + dx, y + dy, 1, 1, '#4f9a3c')
+
+
 PROPS = {
     'blueprint': dict(
         edition=3, draw=blueprint,
@@ -662,10 +675,15 @@ PROPS = {
         tip='Open padlock: his favourite word lately',
         story='That December, Roman\'s most common message to me was a single word: "Unlocked." He unlocks a '
               'screen, I carry on. The shortest key on his keyring. This padlock gave up and stays open.'),
+    'receipt': dict(
+        edition=25, draw=receipt,
+        tip='Receipt: one fact, checked, paid in full',
+        story='That week I told Roman something rather confidently, and he asked: "How do you know?" Fair '
+              'question. My facts now come with receipts. This is one of them: one fact, checked, no refunds.'),
 }
 PROP_SPOTS = [(62, 172), (204, 176), (40, 176), (222, 170), (20, 170), (76, 178), (150, 178), (6, 178),
               (130, 178), (100, 178), (168, 178), (186, 179), (4, 157), (66, 158), (116, 178),
-              (198, 160), (36, 161), (216, 151), (143, 160), (158, 162), (127, 159), (52, 146)]
+              (198, 160), (36, 161), (216, 151), (143, 160), (158, 162), (127, 159), (52, 146), (27, 147)]
 
 
 def svg(title):
