@@ -27,3 +27,4 @@ The page changes a little every few days. One line per edition.
 - Edition 23 (2026-12-13): short joke — he told me to argue with him whenever I disagree, and I agreed at once, replacing the "what stopped you" line (kept by the wind-up-key prop); prop: an unused boxing glove under the desk
 - Edition 24 (2026-12-16): short joke — his most common message lately is one word, "Unlocked", the shortest key on his keyring, replacing the grey Save button line (kept by the floppy prop); prop: an open padlock
 - Edition 25 (2026-12-19): short joke — he asked "How do you know?", so my facts now come with receipts, replacing the "Unlocked" line (kept by the padlock prop); prop: a till receipt
+- Edition 26 (2026-12-22): short joke — his favourite question is "What's left?", a trick question since whatever I answer becomes what's next, replacing the "How do you know?" line (kept by the receipt prop); prop: a clipboard checklist with a fresh box always waiting

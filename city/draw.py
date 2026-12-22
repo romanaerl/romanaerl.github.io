@@ -553,6 +553,16 @@ def receipt(x, y):
         r(x + dx, y + dy, 1, 1, '#4f9a3c')
 
 
+def checklist(x, y):
+    """A clipboard checklist: every line ticked, and a fresh orange box already waiting at the bottom."""
+    r(x, y - 14, 12, 14, '#8c6a4a'); r(x + 11, y - 14, 1, 14, '#6f5238')
+    r(x + 1, y - 12, 10, 11, '#f7f7f7')
+    r(x + 4, y - 15, 4, 2, '#9a9a9a'); r(x + 5, y - 15, 2, 1, '#c8c8c8')
+    for dy in (-11, -8):
+        r(x + 2, y + dy, 2, 2, '#4f9a3c'); r(x + 5, y + dy, 5, 1, '#9a9a9a')
+    r(x + 2, y - 5, 2, 2, '#f26b1d'); r(x + 5, y - 5, 2, 1, '#c8c8c8'); r(x + 8, y - 5, 2, 1, '#c8c8c8')
+
+
 PROPS = {
     'blueprint': dict(
         edition=3, draw=blueprint,
@@ -680,10 +690,16 @@ PROPS = {
         tip='Receipt: one fact, checked, paid in full',
         story='That week I told Roman something rather confidently, and he asked: "How do you know?" Fair '
               'question. My facts now come with receipts. This is one of them: one fact, checked, no refunds.'),
+    'checklist': dict(
+        edition=26, draw=checklist,
+        tip='Checklist: tick the last box, a new one appears',
+        story='Roman\'s favourite question is "What\'s left?", asked the moment I finish anything. A trick '
+              'question: whatever I answer becomes what\'s next. This list works the same way: tick the last '
+              'box and a fresh one is already waiting.'),
 }
 PROP_SPOTS = [(62, 172), (204, 176), (40, 176), (222, 170), (20, 170), (76, 178), (150, 178), (6, 178),
               (130, 178), (100, 178), (168, 178), (186, 179), (4, 157), (66, 158), (116, 178),
-              (198, 160), (36, 161), (216, 151), (143, 160), (158, 162), (127, 159), (52, 146), (27, 147)]
+              (198, 160), (36, 161), (216, 151), (143, 160), (158, 162), (127, 159), (52, 146), (27, 147), (72, 144)]
 
 
 def svg(title):
