@@ -3,16 +3,26 @@
 Front row: repos shown in full (public, or private and allowed), each on a permanent lot. A repo of one of
 Roman's organizations reads "Org/name" and flies a small pennant on its roof; Open3DPC's main repo, its
 headquarters, gets the Open3DPC logo as a rooftop sign instead (as M5StickPomodoro gets its tomato).
-Back rows: other private repos as anonymous hazy silhouettes, each on a permanent lot.
+Back rows: other private repos as anonymous hazy silhouettes, each on a permanent lot; when the two rows are
+full, another opens behind them. A tower that reaches TOWER_TOP stops growing up and lights a window per
+LIGHT_EVERY commits instead, from the bottom floor up; when all are lit, a spire with a red beacon grows.
 A new front building, also a private repo that went public and steps forward, takes the free front lot where
-it hides the least fresh back-row work (repos pushed in the last half year; LOTS order breaks ties). A repo
-that stepped forward keeps its back lot too, empty, and its popup says it stepped out of the back row.
+it hides the least fresh back-row work (repos pushed in the last half year; LOTS order breaks ties), else the
+empty lot of a repo that is gone. A repo that stepped forward keeps its back lot too, empty, and its popup says
+it stepped out of the back row. When the front row is full, a public repo stays in the back row instead, in
+its colours and with its name.
 Skybridges = dependencies/submodules, thin wires = same name prefix, cranes = work since the last edition
-(pushed after the previous snapshot was taken; older snapshots without `fresh` compare by date).
+(pushed after the previous snapshot was taken; older snapshots without `fresh` compare by date), balloons =
+releases: the newest five by the roof, older ones drift off into the sky.
+Props: one may be added per edition. From edition ARCHIVE_FROM the floor keeps the blueprint and the newest
+FLOOR_PROPS others, and the older ones are packed into a stack of crates in the corner.
 Every object's <title> is its hover popup; a prop also gets a <desc> (its story, the card a click opens) and
-data-since="Edition N · date" on its <g>. The page script in index.html reads both.
+data-since="Edition N · date" on its <g>; a crate's <desc> holds the stories of all the props packed in it.
+The page script in index.html reads both.
 
 usage: python3 draw.py editions/edition-3.json    (python3 draw.py --index only rebuilds frames.json)
+       python3 draw.py --check editions/edition-27.json   writes nothing: what each floor prop touches, and where
+       this edition's new prop would fit if it touches anything
 Every frame ever drawn is kept: it goes to frames/<save date>-edition-<N>.svg, and a redraw on the same day
 gets -2, -3... instead of overwriting. The frames folder in date order is the cartoon. Prints the frame path.
 frames.json lists every frame in order (date, the sketch first, then edition and redraw) for the replay on the page.
@@ -26,11 +36,21 @@ LANG = {'C++': ('#c8643a', '#a94f2b'), 'PHP': ('#8a7fc0', '#6f65a3'), 'HTML': ('
         'Swift': ('#e8784a', '#c95f34'), None: ('#a98a66', '#8c7152')}
 LOTS = [56, 184, 24, 216, 88, 152, 120]
 FORK_LOTS = [6, 234, 40, 200]
-BACK_ROWS, BACK_LOTS = 2, 26
+BACK_ROWS, BACK_LOTS = 2, 26                               # more rows open behind these when they are full
+BACK_COLORS = [(('#bccad6', '#b0bfcc'), ('#a7b6c5', '#97a8b9')),   # per row: (pushed before 2026, since), each
+               (('#cfd9e2', '#c6d1db'), ('#bfcbd6', '#b3c0cc')),   # (body, side); farther rows are paler
+               (('#dbe3ea', '#d4dde5'), ('#cfd8e1', '#c6d0da'))]
+TOWER_TOP = 96                                             # a back tower stops growing up at this height...
+TOPPED = 1467                                              # ...which it reaches at this many commits
+LIGHT_EVERY, WINDOWS = 50, 60                              # then a window lights up per 50 commits, 60 in all,
+SPIRE = 22                                                 # then a spire grows a pixel per 50, up to 22
+LIT, BEACON = '#f7e6a8', '#e2574c'
 BALLOONS = ['#e2574c', '#f2b134', '#4fa3d9', '#7cc36b', '#c070c8']
 USER = 'romanaerl'                                         # any other owner is one of his organizations
 
 groups = []
+FLOOR_AT = 0                                               # index of the first floor-level group (Roman onwards)
+PROP_GROUPS = {}                                           # prop name -> its group index, for --check
 PREV = {}                                                  # repo id -> (commits, shown) in the previous edition
 EDITIONS = ''                                              # folder with edition-N.json, set in __main__
 
@@ -39,7 +59,7 @@ def commits(p):
     return f"{p['commits']} commit" + ('' if p['commits'] == 1 else 's')
 
 
-def progress(p, edition):
+def progress(p, edition, stepped=True):
     """Tooltip tail: how the repo moved since the previous edition (no names, only counts)."""
     if not PREV:
         return ''
@@ -47,7 +67,7 @@ def progress(p, edition):
         return f' · new since edition {edition - 1}'
     before, was_shown = PREV[p['id']]
     if p['shown'] and not was_shown:
-        return f' · stepped out of the back row since edition {edition - 1}'
+        return f" · {'stepped out of the back row' if stepped else 'went public'} since edition {edition - 1}"
     d = p['commits'] - before
     return f' · +{d} since edition {edition - 1}' if d > 0 else ' · quiet lately'
 
@@ -64,6 +84,33 @@ def back_x(row, k):
 
 def back_w(p):
     return min(8, 5 + round(math.log10(p['commits'] + 1)))
+
+
+def back_h(p, row):
+    return min(TOWER_TOP, round(10 + 27 * math.log10(p['commits'] + 1))) + 6 * row
+
+
+def tower_lights(x, top, p):
+    """A tower that reached the top keeps showing its work: windows light up from the bottom floor up, two to a
+    floor, one per LIGHT_EVERY commits; when all are lit, a spire with a red beacon grows on the roof."""
+    past = max(0, p['commits'] - TOPPED) // LIGHT_EVERY
+    for n in range(min(past, WINDOWS)):
+        r(x + 1 + 3 * (n % 2), BASE - 4 - 3 * (n // 2), 1, 1, LIT)
+    spire = min(SPIRE, past - WINDOWS)
+    if spire > 0:
+        r(x + 4, top - spire, 1, spire, '#8c9eb0'); r(x + 4, top - spire - 1, 1, 1, BEACON)
+
+
+def free_front_lot(p, front_ids, lots, data):
+    """A front lot for a repo that has none: a free one where it hides the least fresh back-row work, else the
+    empty lot of a repo that is gone (deleted, or private again), else None: the front row is full."""
+    w = front_size(p)[0]
+    free = [s for s in LOTS if s not in lots.values()]
+    if free:
+        return min(free, key=lambda s: (fresh_hidden(s, w, data), LOTS.index(s)))
+    gone = [k for k in lots if k not in front_ids]
+    if gone:
+        return lots.pop(min(gone, key=lambda k: LOTS.index(lots[k]) if lots[k] in LOTS else 0))
 
 
 def front_size(p):
@@ -112,6 +159,12 @@ def r(x, y, w, h, c):
 
 def esc(s):
     return s.replace('&', '&amp;').replace('<', '&lt;').replace('"', '&quot;')
+
+
+def mix(a, b, t):
+    """Colour a, moved a share t of the way towards colour b."""
+    pa, pb = ([int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in (a, b))
+    return '#' + ''.join(f'{round(x + (y - x) * t):02x}' for x, y in zip(pa, pb))
 
 
 def edition_label(n):
@@ -218,26 +271,50 @@ def scene(data):
     # ---------- back rows: hidden private repos on permanent lots ----------
     # Each repo gets a 9px lot the first time it appears (oldest first) and keeps it forever: the building only
     # grows up (and a little wider inside its lot). Deleted repos, and repos that stepped forward into the front
-    # row, leave their lot empty. Row 0 is the near row; when it is full, new repos go to the far row behind it.
+    # row, leave their lot empty. Row 0 is the near row; when it is full, new repos go to the far row behind it,
+    # and when that one is full too, another row opens behind it.
+    # A public repo that finds the front row full stays here (or gets a lot here), in its colours, with its name.
     back = [p for p in repos if not p['shown'] and not p['fork']]
+    front = [p for p in repos if p['shown'] and not p['fork']]
     lots = data.setdefault('back_lots', {})
+
+    def new_back_lot(p):
+        taken = set(map(tuple, lots.values()))
+        lots[p['id']] = next([row, k] for row in range(99) for k in range(BACK_LOTS)
+                             if (row, k) not in taken and back_x(row, k) + 8 <= W)
+
     for p in back:
         if p['id'] not in lots:
-            taken = set(map(tuple, lots.values()))
-            lots[p['id']] = next([row, k] for row in range(BACK_ROWS) for k in range(BACK_LOTS) if (row, k) not in taken)
+            new_back_lot(p)
+    slots = data.setdefault('slots', {})                   # front lots are handed out before anything is drawn
+    front_ids = {p['id'] for p in front}
+    for p in front:
+        if p['id'] not in slots:
+            lot = free_front_lot(p, front_ids, slots, data)
+            if lot is not None:
+                slots[p['id']] = lot
+    crowd = [p for p in front if p['id'] not in slots]     # public, but the front row is full
+    for p in crowd:
+        if p['id'] not in lots:
+            new_back_lot(p)
     tops = {}
-    for row in reversed(range(BACK_ROWS)):
-        for p in back:
+    for row in reversed(range(max(BACK_ROWS, 1 + max((rw for rw, _ in lots.values()), default=0)))):
+        for p in back + crowd:
             prow, k = lots[p['id']]
             if prow != row:
                 continue
-            group(f"Private repo · {commits(p)}" + progress(p, data['edition']))
-            lg = math.log10(p['commits'] + 1)
-            x, w, h = back_x(row, k), back_w(p), min(96, round(10 + 27 * lg)) + 6 * row
-            old = p['pushed'] < '2026'
-            body, side = [(('#bccad6', '#b0bfcc'), ('#a7b6c5', '#97a8b9')),
-                          (('#cfd9e2', '#c6d1db'), ('#bfcbd6', '#b3c0cc'))][row][0 if old else 1]
+            x, w, h = back_x(row, k), back_w(p), back_h(p, row)
+            if p['shown']:
+                owner = p.get('owner', USER)
+                name = p['label'] if owner == USER else f"{owner}/{p['label']}"
+                group(f"{name} · {commits(p)}" + progress(p, data['edition'], stepped=False))
+                body, side = LANG.get(p['lang'], LANG[None])
+            else:
+                group(f"Private repo · {commits(p)}" + progress(p, data['edition']))
+                old = p['pushed'] < '2026'
+                body, side = BACK_COLORS[min(row, len(BACK_COLORS) - 1)][0 if old else 1]
             r(x, BASE - h, w, h, body); r(x + w - 2, BASE - h, 2, h, side)
+            tower_lights(x, BASE - h, p)
             if fresh(p, since):                            # small crane: work since the last edition
                 r(x + 1, BASE - h - 8, 1, 8, '#b9a26a'); r(x - 1, BASE - h - 8, 8, 1, '#b9a26a')
             tops[p['id']] = (row, x, w, BASE - h)
@@ -256,17 +333,10 @@ def scene(data):
                 r(xa + wa, y, xb - xa - wa, 1, '#7d8fa1'); r(xa + wa, y + 1, 1, 1, '#7d8fa1'); r(xb - 1, y + 1, 1, 1, '#7d8fa1')
 
     # ---------- front row: repos shown in full, on permanent lots ----------
-    lots = data.setdefault('slots', {})
-    front = [p for p in repos if p['shown'] and not p['fork']]
     for p in front:
-        if p['id'] not in lots:
-            free = [s for s in LOTS if s not in lots.values()]
-            if not free:
-                sys.exit('front row is full: add more LOTS')
-            w = front_size(p)[0]                           # stand where it hides the least fresh work
-            lots[p['id']] = min(free, key=lambda s: (fresh_hidden(s, w, data), LOTS.index(s)))
-    for p in front:
-        cx = lots[p['id']]
+        if p['id'] not in slots:
+            continue
+        cx = slots[p['id']]
         w, h = front_size(p)
         x0, top = cx - w // 2, BASE - h
         body, shade = LANG.get(p['lang'], LANG[None])
@@ -300,11 +370,25 @@ def scene(data):
             r(mx + 9, top - 13, 1, 4, '#555'); r(mx + 8, top - 9, 3, 1, '#555')
         if hq:
             hq_sign(cx, top)
-        for b in range(min(p['releases'], 5)):             # balloons = releases
+        n = p['releases']                                  # balloons = releases: the newest five by the roof,
+        lift = 6 if p['label'] == 'M5StickPomodoro' or hq else 0   # each older one drifts off up into the sky
+        for i in range(max(0, n - 5), n):
+            b = i - max(0, n - 5)
             bx = cx - 9 + b * 5 + (b % 2)
-            by = top - 26 - (b % 2) * 5 - (6 if p['label'] == 'M5StickPomodoro' or hq else 0)
-            c = BALLOONS[b]
+            by = top - 26 - (b % 2) * 5 - lift
+            c = BALLOONS[i % 5]
             r(bx, by, 3, 1, c); r(bx - 1, by + 1, 5, 3, c); r(bx, by + 4, 3, 1, c); r(bx + 1, by + 5, 1, 6, '#8a8a8a')
+        for age in range(1, min(n - 5, 4) + 1):           # the last four that got away, smaller and paler
+            c = mix(BALLOONS[(n - 5 - age) % 5], '#d7e8ee', 0.2 + 0.17 * age)
+            bx, by = cx + [-3, 6, -7, 2][age - 1], top - 37 - lift - 11 * (age - 1)
+            if by < 1:
+                break
+            if age == 1:
+                r(bx, by, 3, 1, c); r(bx - 1, by + 1, 5, 3, c); r(bx, by + 4, 3, 1, c); r(bx + 1, by + 5, 1, 3, '#a9b4bc')
+            elif age == 2:
+                r(bx, by, 2, 3, c); r(bx, by + 3, 1, 2, '#b8c3ca')
+            else:
+                r(bx, by, 5 - age, 5 - age, c)
 
     for j, p in enumerate(p for p in repos if p['shown'] and p['fork']):   # forks: small sheds at the edges
         cx = FORK_LOTS[j % len(FORK_LOTS)]
@@ -313,6 +397,8 @@ def scene(data):
 
     # ---------- Roman at his desk ----------
     SKIN, HAIR, TEE, JEANS, JEANS_D = '#f1c9a5', '#5a3b26', '#5b6470', '#3d6db0', '#2f578f'
+    global FLOOR_AT
+    FLOOR_AT = len(groups)
     group('Roman')
     r(88, 122, 3, 28, '#2e2e33'); r(88, 147, 20, 3, '#2e2e33'); r(97, 150, 2, 14, '#2e2e33'); r(91, 164, 14, 2, '#2e2e33')
     r(98, 141, 24, 8, JEANS); r(98, 148, 24, 1, JEANS_D)
@@ -337,13 +423,48 @@ def scene(data):
     r(164, 120, 12, 1, '#7a7a80'); r(169, 121, 2, 3, '#7a7a80'); r(164, 133, 12, 3, '#555'); r(167, 129, 6, 4, '#f26b1d')
     plant(data['edition'])
 
-    # ---------- interior props: one may be added per edition, they stay forever on a fixed spot ----------
+    # ---------- interior props: one may be added per edition, each on its own spot on the floor ----------
+    # From edition ARCHIVE_FROM the floor keeps the blueprint (the key to the picture) and the newest FLOOR_PROPS
+    # other props; older ones are packed, oldest first, CRATE_HOLDS to a crate, into a stack in the corner.
     spots = data.setdefault('props', {})
-    for name in list(spots):
+    names = sorted(spots, key=lambda n: PROPS[n]['edition'])
+    loose = [n for n in names if n not in PINNED]
+    packed = loose[:max(0, len(loose) - FLOOR_PROPS)] if data['edition'] >= ARCHIVE_FROM else []
+    for c in range(0, len(packed), CRATE_HOLDS):
+        crate(c // CRATE_HOLDS, packed, loose)
+    PROP_GROUPS.clear()
+    for name in names:
+        if name in packed:
+            continue
         x, y = PROP_SPOTS[spots[name]]
         p = PROPS[name]
         group(p['tip'], p['story'], edition_label(p['edition']))
+        PROP_GROUPS[name] = len(groups) - 1
         p['draw'](x, y)
+
+
+ARCHIVE_FROM, FLOOR_PROPS, CRATE_HOLDS, PINNED = 27, 22, 5, {'blueprint'}
+STACK_X, STACK_Y, CRATE_H = 227, 179, 7                    # the lowest crate's bottom-left corner; crates are 12 wide
+
+
+def crate(c, packed, loose):
+    """Crate c of the stack: its popup says what it holds, a click opens all their stories. Open until full."""
+    held = packed[c * CRATE_HOLDS:(c + 1) * CRATE_HOLDS]
+    eds = [PROPS[n]['edition'] for n in held]
+    when = max(ARCHIVE_FROM, PROPS[loose[c * CRATE_HOLDS + FLOOR_PROPS]]['edition'])
+    what = f"edition {eds[0]}" if len(eds) == 1 else f"editions {eds[0]}–{eds[-1]}"
+    group(f"Crate {c + 1}: {len(held)} of {CRATE_HOLDS} packed props, {what}",
+          '\n\n'.join(f"Edition {PROPS[n]['edition']} · {PROPS[n]['tip']}\n{PROPS[n]['story']}" for n in held),
+          'Packed since ' + edition_label(when))
+    x, y = STACK_X + c % 2, STACK_Y - CRATE_H * c
+    full = len(held) == CRATE_HOLDS
+    r(x, y - 7, 12, 7, '#b08d63'); r(x, y - 1, 12, 1, '#8c6a4a'); r(x, y - 7, 1, 7, '#8c6a4a'); r(x + 11, y - 7, 1, 7, '#8c6a4a')
+    r(x + 1, y - 4, 10, 1, '#8c6a4a'); r(x + 4, y - 6, 4, 2, '#f1efe6')
+    if full:                                               # a lid
+        r(x, y - 7, 12, 1, '#c9a77c')
+    else:                                                  # what's inside peeks out of the open top
+        for i, col in enumerate(['#f26b1d', '#5fb04a', '#4fa3d9', '#ffd866'][:len(held)]):
+            r(x + 2 + 2 * i, y - 8 - i % 2, 2 - i % 2, 1 + i % 2, col)
 
 
 # Props: name -> dict(edition, tip, story, draw), where draw(x, y) gets the bottom-left corner on the floor.
@@ -713,6 +834,51 @@ def svg(title):
     return '\n'.join(out + ['</svg>']) + '\n'
 
 
+def pixels(items):
+    return {(x + i, y + j) for x, y, w, h, _ in items for i in range(w) for j in range(h)}
+
+
+def check(data):
+    """Dry run for placing a prop (writes nothing): what each floor prop touches, and for this edition's props,
+    where they would fit. A prop must not touch anything on the floor (Roman, the desk, the plant, other props,
+    crates), nor where the plant will grow and fruit, the berry bowl, or where the crate stack will grow."""
+    scene(data)
+    things = [(gi, groups[gi][0] or 'something', pixels(groups[gi][1])) for gi in range(FLOOR_AT, len(groups))]
+    mark = len(groups)
+    for e in range(data['edition'], data['edition'] + 64):    # the plant through two whole fruit cycles
+        plant(e)
+    zones = [('where the plant and its berry bowl will grow', set().union(*(pixels(g[1]) for g in groups[mark:])))]
+    del groups[mark:]
+    zones.append(('where the crate stack will grow', {(x, y) for x in range(STACK_X, STACK_X + 13)
+                                                     for y in range(STACK_Y - 8 * CRATE_H - 2, STACK_Y)}))
+    spots = data['props']
+    for name, gi in PROP_GROUPS.items():
+        mine = pixels(groups[gi][1])
+        hits = [f'{t} ({len(mine & px)} px)' for gj, t, px in things if gj != gi and mine & px]
+        hits += [f'{z} ({len(mine & px)} px)' for z, px in zones if mine & px]
+        new = PROPS[name]['edition'] == data['edition']
+        if not new and not hits:
+            continue
+        where = f"spot {spots[name]} {PROP_SPOTS[spots[name]]}"
+        print(f"{'NEW ' if new else 'old '}{name} at {where}: " + ('touches ' + ', '.join(hits) if hits else 'clean'))
+        if not new or not hits:
+            continue
+        taken = set().union(*(px for gj, t, px in things if gj != gi), *(px for _, px in zones))
+        taken |= {(x + dx, y + dy) for x, y in taken for dx in (-1, 0, 1) for dy in (-1, 0, 1)}   # keep a 1px gap
+        x0, y0 = PROP_SPOTS[spots[name]]
+        shape = {(x - x0, y - y0) for x, y in mine}
+        fits = lambda x, y: all(0 <= x + dx < W and BASE + 3 <= y + dy < H and (x + dx, y + dy) not in taken
+                                for dx, dy in shape)
+        used = {spots[n] for n in PROP_GROUPS}
+        found = [(f'spot {i} {xy}', xy) for i, xy in enumerate(PROP_SPOTS) if i not in used and fits(*xy)]
+        for y in range(H - 1, BASE + 3, -1):               # then new spots, front of the floor first
+            for x in range(W):
+                if len(found) < 8 and fits(x, y) and all(abs(x - a) >= 8 or abs(y - b) >= 8 for _, (a, b) in found):
+                    found.append((f'new spot ({x}, {y})', (x, y)))
+        print('  it would fit at: ' + ('; '.join(f for f, _ in found) if found else
+                                       'nowhere: draw it smaller, or skip the prop'))
+
+
 def write_index(frames):
     def key(name):
         m = re.match(r'(\d{4}-\d\d-\d\d)-(?:edition-(\d+)(?:-(\d+))?|sketch)\.svg$', name)
@@ -725,14 +891,17 @@ def write_index(frames):
 if __name__ == '__main__':
     if sys.argv[1] == '--index':
         sys.exit(write_index(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'frames')))
-    snap_path = sys.argv[1]
+    dry = sys.argv[1] == '--check'
+    snap_path = sys.argv[2] if dry else sys.argv[1]
     EDITIONS = os.path.dirname(os.path.abspath(snap_path))
     data = json.load(open(snap_path))
     prev_path = os.path.join(os.path.dirname(os.path.abspath(snap_path)), f"edition-{data['edition'] - 1}.json")
     if os.path.exists(prev_path):
         PREV.update((p['id'], (p['commits'], p['shown'])) for p in json.load(open(prev_path))['repos'])
+    if dry:
+        sys.exit(check(data))
     scene(data)
-    frames = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'frames')
+    frames =os.path.join(os.path.dirname(os.path.abspath(__file__)), 'frames')
     os.makedirs(frames, exist_ok=True)
     stem = f"{datetime.date.today().isoformat()}-edition-{data['edition']}"
     path, n = os.path.join(frames, stem + '.svg'), 1
