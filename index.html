@@ -176,7 +176,7 @@
     let current = box.querySelector('.city'), playing = false, opened = null;
 
     const load = async src => {
-      const doc = new DOMParser().parseFromString(await (await fetch(src)).text(), 'image/svg+xml');
+      const doc = new DOMParser().parseFromString(await (await fetch(src, { cache: 'no-cache' })).text(), 'image/svg+xml');
       const svg = doc.documentElement;
       if (svg.nodeName !== 'svg') throw new Error(src);
       svg.classList.add('city');

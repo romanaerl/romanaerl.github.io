@@ -5,7 +5,8 @@ Roman's organizations reads "Org/name" and flies a small pennant on its roof; Op
 headquarters, gets the Open3DPC logo as a rooftop sign instead (as M5StickPomodoro gets its tomato).
 Back rows: other private repos as anonymous hazy silhouettes, each on a permanent lot; when the two rows are
 full, another opens behind them. A tower that reaches TOWER_TOP stops growing up and lights a window per
-LIGHT_EVERY commits instead, from the bottom floor up; when all are lit, a spire with a red beacon grows.
+LIGHT_EVERY commits instead, from the bottom floor up; when all are lit, a spire with a red beacon grows, and
+then its floors get clad one by one from the bottom up (lines and window frames).
 A new front building, also a private repo that went public and steps forward, takes the free front lot where
 it hides the least fresh back-row work (repos pushed in the last half year; LOTS order breaks ties), else the
 empty lot of a repo that is gone. A repo that stepped forward keeps its back lot too, empty, and its popup says
@@ -43,8 +44,9 @@ BACK_COLORS = [(('#bccad6', '#b0bfcc'), ('#a7b6c5', '#97a8b9')),   # per row: (p
 TOWER_TOP = 96                                             # a back tower stops growing up at this height...
 TOPPED = 1467                                              # ...which it reaches at this many commits
 LIGHT_EVERY, WINDOWS = 50, 60                              # then a window lights up per 50 commits, 60 in all,
-SPIRE = 22                                                 # then a spire grows a pixel per 50, up to 22
-LIT, BEACON = '#f7e6a8', '#e2574c'
+SPIRE = 22                                                 # then a spire grows a pixel per 50, up to 22, then
+                                                           # a floor gets its cladding per 50 (30 floors)
+LIT, FRAME, BEACON = '#ffe48a', '#7f90a3', '#e2574c'       # window, its cladding, the spire's beacon
 BALLOONS = ['#e2574c', '#f2b134', '#4fa3d9', '#7cc36b', '#c070c8']
 USER = 'romanaerl'                                         # any other owner is one of his organizations
 
@@ -90,13 +92,20 @@ def back_h(p, row):
     return min(TOWER_TOP, round(10 + 27 * math.log10(p['commits'] + 1))) + 6 * row
 
 
-def tower_lights(x, top, p):
-    """A tower that reached the top keeps showing its work: windows light up from the bottom floor up, two to a
-    floor, one per LIGHT_EVERY commits; when all are lit, a spire with a red beacon grows on the roof."""
+def tower_lights(x, top, p, frame):
+    """A tower that reached the top keeps showing its work, one step per LIGHT_EVERY commits: first its windows
+    light up from the bottom floor up, two to a floor; then a spire with a red beacon grows on the roof; then
+    its floors get clad from the bottom up (a line above each floor and a frame either side of each window)."""
     past = max(0, p['commits'] - TOPPED) // LIGHT_EVERY
-    for n in range(min(past, WINDOWS)):
+    lit = min(past, WINDOWS)
+    spire = min(SPIRE, max(0, past - WINDOWS))
+    clad = min(WINDOWS // 2, max(0, past - WINDOWS - SPIRE))
+    for k in range(clad):
+        r(x, BASE - 5 - 3 * k, 6, 2, frame)
+    if clad:                                               # and a line under the bottom floor
+        r(x, BASE - 3, 6, 1, frame)
+    for n in range(lit):
         r(x + 1 + 3 * (n % 2), BASE - 4 - 3 * (n // 2), 1, 1, LIT)
-    spire = min(SPIRE, past - WINDOWS)
     if spire > 0:
         r(x + 4, top - spire, 1, spire, '#8c9eb0'); r(x + 4, top - spire - 1, 1, 1, BEACON)
 
@@ -314,7 +323,7 @@ def scene(data):
                 old = p['pushed'] < '2026'
                 body, side = BACK_COLORS[min(row, len(BACK_COLORS) - 1)][0 if old else 1]
             r(x, BASE - h, w, h, body); r(x + w - 2, BASE - h, 2, h, side)
-            tower_lights(x, BASE - h, p)
+            tower_lights(x, BASE - h, p, side if p['shown'] else mix(FRAME, body, 0.35 * min(row, 2)))
             if fresh(p, since):                            # small crane: work since the last edition
                 r(x + 1, BASE - h - 8, 1, 8, '#b9a26a'); r(x - 1, BASE - h - 8, 8, 1, '#b9a26a')
             tops[p['id']] = (row, x, w, BASE - h)
