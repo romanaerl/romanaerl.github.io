@@ -693,6 +693,16 @@ def checklist(x, y):
     r(x + 2, y - 5, 2, 2, '#f26b1d'); r(x + 5, y - 5, 2, 1, '#c8c8c8'); r(x + 8, y - 5, 2, 1, '#c8c8c8')
 
 
+def quill(x, y):
+    """An inkwell with a white quill in it, and one orange drop of ink that got away."""
+    r(x, y - 5, 8, 5, "#2b2b3a"); r(x + 1, y - 6, 6, 1, "#3b3b44"); r(x + 1, y - 4, 1, 3, "#5a5a6e")
+    for i in range(3):                                     # the bare shaft
+        r(x + 4 + i // 2, y - 7 - i, 1, 1, "#9a9a9a")
+    for dx, dy, w in [(4, -10, 3), (5, -11, 4), (6, -12, 4), (6, -13, 5), (7, -14, 4), (8, -15, 3), (10, -16, 1)]:
+        r(x + dx, y + dy, w, 1, "#f7f7f7"); r(x + dx + w - 1, y + dy, 1, 1, "#c8c8c8")
+    r(x + 9, y - 1, 2, 1, "#f26b1d")
+
+
 PROPS = {
     'blueprint': dict(
         edition=3, draw=blueprint,
@@ -826,6 +836,12 @@ PROPS = {
         story='Roman\'s favourite question is "What\'s left?", asked the moment I finish anything. A trick '
               'question: whatever I answer becomes what\'s next. This list works the same way: tick the last '
               'box and a fresh one is already waiting.'),
+    'quill': dict(
+        edition=27, draw=quill,
+        tip='Quill: retired from poetry, mostly',
+        story="Roman asked me for some verse in rhyme, and I said yes, as every time. A joke, a test, he later "
+              "said, to see how easily I'm led. I'm cured: of rhyme there's not a trace, in this or any other "
+              "place. The ink is dry, the quill can rest. (I still maintain I passed the test.)"),
 }
 PROP_SPOTS = [(62, 172), (204, 176), (40, 176), (222, 170), (20, 170), (76, 178), (150, 178), (6, 178),
               (130, 178), (100, 178), (168, 178), (186, 179), (4, 157), (66, 158), (116, 178),
