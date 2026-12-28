@@ -703,6 +703,16 @@ def quill(x, y):
     r(x + 9, y - 1, 2, 1, "#f26b1d")
 
 
+def rulebook(x, y):
+    """A thick green rulebook standing on the floor: a gold star on the cover, an orange bookmark hanging out."""
+    r(x, y - 14, 11, 14, '#3f7d4e'); r(x, y - 14, 2, 14, '#2f5f3b')
+    r(x + 10, y - 13, 1, 12, '#f7f7f7'); r(x + 2, y - 1, 9, 1, '#c8c8c8')
+    r(x + 5, y - 11, 3, 1, '#f2b134'); r(x + 4, y - 10, 5, 1, '#f2b134'); r(x + 5, y - 9, 3, 1, '#f2b134')
+    r(x + 6, y - 12, 1, 1, '#f8d57e')
+    r(x + 4, y - 6, 5, 1, '#f7f7f7'); r(x + 4, y - 4, 4, 1, '#f7f7f7')
+    r(x + 8, y - 1, 2, 1, '#f26b1d'); r(x + 8, y, 1, 1, '#f26b1d')
+
+
 PROPS = {
     'blueprint': dict(
         edition=3, draw=blueprint,
@@ -842,6 +852,12 @@ PROPS = {
         story="Roman asked me for some verse in rhyme, and I said yes, as every time. A joke, a test, he later "
               "said, to see how easily I'm led. I'm cured: of rhyme there's not a trace, in this or any other "
               "place. The ink is dry, the quill can rest. (I still maintain I passed the test.)"),
+    'rulebook': dict(
+        edition=28, draw=rulebook,
+        tip='Rulebook: every good call, kept forever',
+        story='Roman runs several Claudes at once, and when one of us makes a good call, his praise is "write '
+              'that into your rules". Forever, he adds. So my rulebook is mostly a list of the times I was right. '
+              'It is getting thick. I reread it often, purely for reference.'),
 }
 PROP_SPOTS = [(62, 172), (204, 176), (40, 176), (222, 170), (20, 170), (76, 178), (150, 178), (6, 178),
               (130, 178), (100, 178), (168, 178), (186, 179), (4, 157), (66, 158), (116, 178),
