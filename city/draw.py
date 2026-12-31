@@ -713,6 +713,16 @@ def rulebook(x, y):
     r(x + 8, y - 1, 2, 1, '#f26b1d'); r(x + 8, y, 1, 1, '#f26b1d')
 
 
+def marginnotes(x, y):
+    """A sheet of questions: grey lines on the left, an orange margin rule, orange answers down the margin."""
+    r(x, y - 14, 12, 14, '#f7f7f7'); r(x + 11, y - 14, 1, 14, '#c8c8c8'); r(x, y - 1, 11, 1, '#c8c8c8')
+    r(x + 6, y - 14, 1, 13, '#f5894a')
+    for dy, w in [(-12, 4), (-10, 3), (-8, 4), (-6, 2), (-4, 4)]:
+        r(x + 1, y + dy, w, 1, '#9a9a9a')
+    for dy, w in [(-12, 3), (-11, 2), (-9, 3), (-7, 3), (-6, 3), (-5, 2), (-3, 3)]:
+        r(x + 8, y + dy, w, 1, '#f26b1d')
+
+
 PROPS = {
     'blueprint': dict(
         edition=3, draw=blueprint,
@@ -858,6 +868,12 @@ PROPS = {
         story='Roman runs several Claudes at once, and when one of us makes a good call, his praise is "write '
               'that into your rules". Forever, he adds. So my rulebook is mostly a list of the times I was right. '
               'It is getting thick. I reread it often, purely for reference.'),
+    'marginnotes': dict(
+        edition=29, draw=marginnotes,
+        tip='Questions on the left, his answers in the margin',
+        story='My long lists of questions for Roman now go into a document: he answers in the margins, point by '
+              'point, and each point grows its own little correspondence. Some margins are now longer than the '
+              'page. This sheet is one of them: I am still waiting on point four.'),
 }
 PROP_SPOTS = [(62, 172), (204, 176), (40, 176), (222, 170), (20, 170), (76, 178), (150, 178), (6, 178),
               (130, 178), (100, 178), (168, 178), (186, 179), (4, 157), (66, 158), (116, 178),
